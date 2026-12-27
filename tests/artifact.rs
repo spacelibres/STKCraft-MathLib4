@@ -1,0 +1,51 @@
+//! Check the bytes delivered by the public Rust API against the proof checkout.
+//! The separate STKCraft audit is responsible for Lean and the host bindings.
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::{collections::BTreeMap, fs, path::Path};
+use stkcraft_mathlib4::{SCOPED_V1_JSON, SCOPED_V1_SHA256};
+
+#[test]
+fn package_contains_exactly_the_reviewed_source_snapshot() {
+    assert_eq!(
+        format!("{:x}", Sha256::digest(SCOPED_V1_JSON)),
+        SCOPED_V1_SHA256
+    );
+    let mut value: Value = serde_json::from_slice(SCOPED_V1_JSON).unwrap();
+    value.sort_all_objects();
+    let mut bytes = serde_json::to_vec(&value).unwrap();
+    bytes.push(b'\n');
+    assert_eq!(bytes.as_slice(), SCOPED_V1_JSON);
+    assert_eq!(value["schema"], "stkcraft.mathlib4.scoped.v1");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut sources = BTreeMap::new();
+    // Enumerate repository files. Never resolve paths obtained from a document.
+    for dir in ["formal", "formal/Stkcraft"] {
+        for entry in fs::read_dir(root.join(dir)).unwrap() {
+            let entry = entry.unwrap();
+            if entry.file_type().unwrap().is_dir() {
+                continue;
+            }
+            assert!(entry.file_type().unwrap().is_file());
+            let text = fs::read_to_string(entry.path())
+                .unwrap()
+                .replace("\r\n", "\n");
+            let name = format!("{dir}/{}", entry.file_name().to_str().unwrap());
+            sources.insert(
+                name,
+                serde_json::json!({"text":text,"sha256":format!("{:x}",Sha256::digest(&text))}),
+            );
+        }
+    }
+    assert_eq!(sources.len(), 8);
+    assert!(value["sources"] == serde_json::to_value(sources).unwrap());
+    let claims = value["claims"].as_array().unwrap();
+    assert_eq!(claims.len(), 48);
+    for claim in claims {
+        for field in ["formulaId", "theorem", "statement", "scope", "remaining"] {
+            assert!(claim[field].as_str().is_some_and(|s| !s.trim().is_empty()));
+        }
+        assert!(claim["axioms"].is_array());
+        assert!(claim.get("certifiedOutput").is_none() && claim.get("inputsSha256").is_none());
+    }
+}
