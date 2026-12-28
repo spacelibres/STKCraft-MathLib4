@@ -84,7 +84,7 @@ fn cone_claim_covers_both_chords_and_retains_the_binary64_limits() {
 }
 
 #[test]
-fn covariance_claim_covers_binary64_rescaling_and_keeps_implementation_obligations() {
+fn covariance_claim_starts_at_the_21_raw_words_and_keeps_execution_obligations() {
     let value: Value = serde_json::from_slice(SCOPED_V1_JSON).unwrap();
     let claims: Vec<_> = value["claims"]
         .as_array()
@@ -94,7 +94,7 @@ fn covariance_claim_covers_binary64_rescaling_and_keeps_implementation_obligatio
         .collect();
     assert_eq!(claims.len(), 1);
     let claim = claims[0];
-    assert_eq!(claim["theorem"], "Stkcraft.covariance_binary64");
+    assert_eq!(claim["theorem"], "Stkcraft.covariance_packed64");
     let statement = claim["statement"]
         .as_str()
         .unwrap()
@@ -102,20 +102,24 @@ fn covariance_claim_covers_binary64_rescaling_and_keeps_implementation_obligatio
         .collect::<Vec<_>>()
         .join(" ");
     for text in [
-        "Fin n → Fin n → CovarianceWord",
-        "w i j = w j i",
-        "(w i j).value",
-        "↔ covarianceChecks n",
-        "(w i j).encoded (covarianceBase w)",
+        "Fin 21 → Fin (2^64)",
+        "packedVerdict raw = none",
+        "2047",
+        "packedIndex",
+        "(w k).reassemble = (raw k).val",
+        "|(w k).coefficient| < (2:ℤ)^53",
+        "packedVerdict raw = some true",
+        "packedVerdict raw = some false",
+        "Fin 6 → ℝ",
     ] {
         assert!(statement.contains(text), "missing {text}");
     }
     let remaining = claim["remaining"].as_str().unwrap();
-    for text in ["field extraction", "array", "statistical"] {
+    for text in ["Rust", "in-place", "integer", "statistical"] {
         assert!(remaining.contains(text));
     }
     assert_eq!(
         claim["axioms"],
-        serde_json::json!(["propext", "Classical.choice", "Quot.sound"])
+        serde_json::json!(["propext", "Quot.sound", "Classical.choice"])
     );
 }
