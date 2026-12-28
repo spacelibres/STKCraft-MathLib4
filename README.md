@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.3 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.4 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -51,21 +51,24 @@ separate. The earlier `Stkcraft.cone_components` lemma remains available.
 
 ## Covariance check
 
-The formula ID `stats.covariance.psd` now resolves to
-`Stkcraft.covariance_binary64`. It starts with symmetric matrices of finite
-sign, exponent and fraction fields. The [binary64 encoding](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_math.html)
-follows Table 2-4 of the Numerical Computation Guide. The common base is
-the minimum effective exponent among nonzero entries, or 1 for an all-zero
-or empty matrix. Both signed zeros have value zero. Subnormals share the
-power of the smallest normal without its leading unit.
+For `stats.covariance.psd`, `Stkcraft.covariance_packed64` starts with 21
+raw binary64 words. They encode the lower triangle of a symmetric 6 × 6
+matrix, row by row, with the diagonal last in each row. Each word occupies
+exactly one slot. The [binary64 encoding](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_math.html)
+follows Table 2-4 of the Numerical Computation Guide.
 
-The proof establishes the exact positive scale from integer entries back
-to their real values. It then applies `covariance_elimination` to prove
-equivalence between nonnegativity of the real quadratic form and every
-integer pivot check, including singular blocks. The earlier theorems
-remain available. Consumers must still verify field extraction, rejection
-of nonfinite values, lower-triangle storage, updates and integer execution.
-Passing the test gives no assurance of statistical calibration.
+The executable Lean model `Stkcraft.packedVerdict` returns `none` exactly
+when a word has exponent field 2047, even if a different entry would fail
+a pivot check. For finite inputs it returns `some true` exactly when the
+real quadratic form is nonnegative for every vector, and `some false`
+otherwise. Both signed zeros represent zero. Subnormals share the scale
+of the smallest normal without its leading unit. The common base is the
+minimum effective exponent of nonzero entries, or 1 when all are zero.
+
+The proof relates sequential lower-triangle updates to the exact integer
+pivots of `covariance_binary64`, including singular blocks. Consumers must
+still verify Rust bit access, traversal, mutation, integer library and
+compiler behavior. The result gives no assurance of statistical calibration.
 
 The 48 scoped claims prove only the stated propositions. Read each `remaining`
 field before applying it. They do not certify complete Rust algorithms, input

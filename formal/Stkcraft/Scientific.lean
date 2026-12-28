@@ -741,9 +741,6 @@ private theorem covarianceBase_le {n : ℕ} (w : Fin n → Fin n → CovarianceW
   rw [covarianceBase, dif_pos ne]
   exact Finset.min'_le _ _ hm
 
--- formula stats.covariance.psd
--- scope For symmetric finite binary64 fields, including subnormals and signed zeros, the minimum nonzero effective exponent (default 1) yields exact common integer scaling. The complete pivot recursion is equivalent to nonnegativity of the original real quadratic form.
--- open Rust field extraction and rejection of nonfinite inputs, lower-triangle array indexing, in-place updates, integer library execution and statistical calibration.
 theorem covariance_binary64 (n : ℕ) (w : Fin n → Fin n → CovarianceWord)
     (ha : ∀ i j, w i j = w j i) :
     (∀ x : Fin n → ℝ, 0 ≤ ∑ i, ∑ j, x i * (w i j).value * x j) ↔
@@ -760,6 +757,260 @@ theorem covariance_binary64 (n : ℕ) (w : Fin n → Fin n → CovarianceWord)
   apply forall_congr'
   intro x
   simp only [he, Finset.mul_sum, mul_left_comm (x _) s, mul_assoc]
+
+-- Start at the bit pattern, before the finite-word assumption of covariance_binary64.
+def packedExponent (b : Fin (2^64)) : ℕ := (b.val >>> 52) &&& (2^11 - 1)
+
+theorem packed_exponent (b : Fin (2^64)) :
+    packedExponent b = b.val / 2^52 % 2048 := by
+  rw [packedExponent, Nat.and_pow_two_is_mod, Nat.shiftRight_eq_div_pow]
+
+def packedWord (b : Fin (2^64)) (h : packedExponent b ≠ 2047) : CovarianceWord where
+  negative := decide (b.val >>> 63 ≠ 0)
+  exponent := ⟨packedExponent b, by
+    have upper : packedExponent b < 2048 := by
+      rw [packed_exponent]
+      exact Nat.mod_lt _ (by decide)
+    omega⟩
+  fraction := ⟨b.val &&& (2^52 - 1), by
+    rw [Nat.and_pow_two_is_mod]
+    exact Nat.mod_lt _ (by decide)⟩
+
+def CovarianceWord.reassemble (w : CovarianceWord) : ℕ :=
+  (if w.negative then 2^63 else 0) + 2^52 * w.exponent.val + w.fraction.val
+
+theorem packed_reassemble (b : Fin (2^64)) (h : packedExponent b ≠ 2047) :
+    (packedWord b h).reassemble = b.val := by
+  have bound := b.isLt
+  simp only [CovarianceWord.reassemble, packedWord, packed_exponent,
+    Nat.and_pow_two_is_mod, Nat.shiftRight_eq_div_pow, decide_eq_true_eq]
+  split_ifs <;> norm_num at * <;> omega
+
+-- The implicit leading unit is set by OR, never for a subnormal or signed zero.
+def packedCoefficient (w : CovarianceWord) : ℤ :=
+  let magnitude := w.fraction.val ||| ((if w.exponent.val = 0 then 0 else 1) <<< 52)
+  if w.negative then -(magnitude:ℤ) else magnitude
+
+theorem packed_coefficient (w : CovarianceWord) :
+    packedCoefficient w = w.coefficient ∧ |w.coefficient| < (2:ℤ)^53 := by
+  have hf := w.fraction.isLt
+  simp only [packedCoefficient, Nat.shiftLeft_eq, Nat.lor_comm w.fraction.val,
+    mul_comm _ (2^52:ℕ), ← Nat.mul_add_lt_is_or hf, CovarianceWord.coefficient]
+  rw [abs_lt]
+  have lo : (0:ℤ) ≤ w.fraction.val := Int.ofNat_nonneg _
+  have hi : (w.fraction.val:ℤ) < 2^52 := by exact_mod_cast hf
+  split_ifs <;> push_cast <;> refine ⟨by ring, ?_, ?_⟩ <;> linarith
+
+-- Row i has i+1 stored entries. Reflection uses exactly the same word.
+def packedIndex (i j : Fin 6) : Fin 21 :=
+  let r := max i.val j.val
+  ⟨r * (r+1) / 2 + min i.val j.val, by
+    have hr : r ≤ 5 := max_le (by omega) (by omega)
+    have h : r * (r+1) ≤ 30 := Nat.mul_le_mul hr (Nat.succ_le_succ hr)
+    have hm : min i.val j.val ≤ 5 := le_trans (min_le_left _ _) (by omega)
+    omega⟩
+
+theorem packed_symm (i j : Fin 6) : packedIndex i j = packedIndex j i := by
+  apply Fin.ext
+  simp only [packedIndex, max_comm i.val j.val, min_comm i.val j.val]
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 1600000 in
+theorem packed_covers : ∀ k : Fin 21, ∃ i j : Fin 6, j ≤ i ∧ packedIndex i j = k := by
+  decide
+
+private theorem row_gap {r s c : ℕ} (h : r < s) (hc : c ≤ r) :
+    r * (r+1) / 2 + c < s * (s+1) / 2 := by
+  have hm : r * (r+1) + 2 * (r+1) ≤ s * (s+1) := by
+    nlinarith
+  omega
+
+theorem packed_injective (i j a b : Fin 6) (h : j ≤ i) (g : b ≤ a)
+    (eq : packedIndex i j = packedIndex a b) : i = a ∧ j = b := by
+  rw [Fin.le_def] at h g
+  have e := congrArg Fin.val eq
+  simp only [packedIndex, max_eq_left h, min_eq_right h, max_eq_left g, min_eq_right g] at e
+  rcases lt_trichotomy i.val a.val with lt|mid|gt
+  · have := row_gap lt h
+    omega
+  · rw [mid] at e
+    exact ⟨Fin.ext mid, Fin.ext (by omega)⟩
+  · have := row_gap gt g
+    omega
+
+-- The packed scan sees each off-diagonal exponent once instead of twice.
+private def packedMin (s : Finset ℕ) : ℕ :=
+  if h : s.Nonempty then s.min' h else 1
+
+def packedBase (w : Fin 21 → CovarianceWord) : ℕ :=
+  packedMin ((Finset.univ.filter (fun k => packedCoefficient (w k) ≠ 0)).image
+    (fun k => (w k).power))
+
+theorem packed_base (w : Fin 21 → CovarianceWord) :
+    packedBase w = covarianceBase (fun i j => w (packedIndex i j)) := by
+  let s := (Finset.univ.filter (fun ij : Fin 6 × Fin 6 =>
+      (w (packedIndex ij.1 ij.2)).coefficient ≠ 0)).image
+      (fun ij => (w (packedIndex ij.1 ij.2)).power)
+  change packedBase w = packedMin s
+  unfold packedBase
+  apply congrArg packedMin
+  ext p
+  simp only [s, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨k, hk, hp⟩
+    have ⟨i,j,_,he⟩ := packed_covers k
+    refine ⟨(i,j), ?_⟩
+    rw [(packed_coefficient _).1] at hk
+    simpa only [he] using And.intro hk hp
+  · rintro ⟨ij,hk,hp⟩
+    refine ⟨packedIndex ij.1 ij.2, ?_, hp⟩
+    rwa [(packed_coefficient _).1]
+
+-- Read only the stored half of an integer matrix. The proof argument prevents
+-- a recurrence from fetching an upper entry that was never initialized.
+abbrev LowerTriangle (n : ℕ) := (i j : Fin n) → j ≤ i → ℤ
+
+-- One write reads its operands from the current state. All pivot-column
+-- reads stay valid because the write addresses both have positive indices.
+def packedStep {n : ℕ} (a : LowerTriangle (n+1)) (p : Fin n × Fin n) :
+    LowerTriangle (n+1) :=
+  fun i j h =>
+    if i = p.1.succ ∧ j = p.2.succ then
+      a 0 0 le_rfl * a i j h - a i 0 (Fin.zero_le _) * a j 0 (Fin.zero_le _)
+    else a i j h
+
+def packedOrder (n : ℕ) : List (Fin n × Fin n) :=
+  ((List.finRange n) ×ˢ (List.finRange n)).filter (fun p => decide (p.2 ≤ p.1))
+
+private theorem packed_writes {n : ℕ} (a : LowerTriangle (n+1))
+    (l : List (Fin n × Fin n)) (hl : l.Nodup) (i j : Fin n) (h : j ≤ i) :
+    l.foldl packedStep a i.succ j.succ (Nat.succ_le_succ h) =
+      let x := a i.succ j.succ (Nat.succ_le_succ h)
+      if (i,j) ∈ l then
+        a 0 0 le_rfl * x - a i.succ 0 (Fin.zero_le _) * a j.succ 0 (Fin.zero_le _)
+      else x := by
+  induction l generalizing a with
+  | nil => simp
+  | cons p ps ih =>
+    obtain ⟨fresh,tail⟩ := List.nodup_cons.mp hl
+    rw [List.foldl_cons, ih _ tail]
+    have zero : (0 : Fin (n+1)) ≠ p.2.succ := Ne.symm (Fin.succ_ne_zero _)
+    by_cases eq : (i,j) = p
+    · subst p
+      simp [fresh, packedStep]
+    · have other : ¬ (i = p.1 ∧ j = p.2) := fun h => eq (Prod.ext h.1 h.2)
+      simp only [packedStep, zero, and_false, if_false, Fin.succ_inj, other,
+        List.mem_cons, eq, false_or]
+
+def packedPass {n : ℕ} (a : LowerTriangle (n+1)) : LowerTriangle n :=
+  let updated := (packedOrder n).foldl packedStep a
+  fun i j h => updated i.succ j.succ (Nat.succ_le_succ h)
+
+theorem packed_pass {n : ℕ} (a : LowerTriangle (n+1)) :
+    packedPass a = fun i j h =>
+      a 0 0 le_rfl * a i.succ j.succ (Nat.succ_le_succ h) -
+        a i.succ 0 (Fin.zero_le _) * a j.succ 0 (Fin.zero_le _) := by
+  have hl : (packedOrder n).Nodup :=
+    List.Nodup.filter _ ((List.nodup_finRange _).product (List.nodup_finRange _))
+  funext i j h
+  have hit : (i,j) ∈ packedOrder n := by
+    simp only [packedOrder, List.mem_filter, List.mem_product, List.mem_finRange,
+      decide_eq_true_eq, h, and_self]
+  simp only [packedPass, packed_writes a (packedOrder n) hl i j h, hit, if_true]
+
+def packedPivots : (n : ℕ) → LowerTriangle n → Bool
+  | 0, _ => true
+  | n+1, a =>
+    let p := a 0 0 le_rfl
+    let b := fun i : Fin n => a i.succ 0 (Fin.zero_le _)
+    let c := fun (i j : Fin n) (h : j ≤ i) =>
+      a i.succ j.succ (Nat.succ_le_succ h)
+    if p < 0 then false
+    else if p = 0 then
+      decide (∀ i : Fin n, b i = 0) && packedPivots n c
+    else packedPivots n (packedPass a)
+
+theorem packed_pivots (n : ℕ) (a : Fin n → Fin n → ℤ) :
+    packedPivots n (fun i j _ => a i j) = true ↔ covarianceChecks n a := by
+  induction n with
+  | zero => simp [packedPivots, covarianceChecks]
+  | succ n ih =>
+    rw [packedPivots, covarianceChecks]
+    simp only [packed_pass]
+    rcases lt_trichotomy (a 0 0) 0 with neg|zero|pos
+    · have nz : a 0 0 ≠ 0 := by omega
+      have np : ¬ 0 < a 0 0 := by omega
+      simp [neg, nz, np]
+    · have hp : ¬ 0 < (0:ℤ) := by omega
+      simp only [zero, hp, if_false, if_true, true_and, false_and, or_false,
+        Bool.and_eq_true, decide_eq_true_eq]
+      rw [ih (fun i j => a i.succ j.succ)]
+    · have nn : ¬ a 0 0 < 0 := by omega
+      have nz : a 0 0 ≠ 0 := by omega
+      simp only [pos, nn, nz, if_false, true_and, false_and, false_or]
+      exact ih (fun i j => a 0 0 * a i.succ j.succ - a i.succ 0 * a j.succ 0)
+
+def packedData (raw : Fin 21 → Fin (2^64)) (h : ∀ k, packedExponent (raw k) ≠ 2047) :
+    Fin 21 → CovarianceWord :=
+  fun k => packedWord (raw k) (h k)
+
+-- All 21 words pass the finite check before even a negative first pivot
+-- can return a verdict. No numerical tolerance is introduced.
+def packedVerdict (raw : Fin 21 → Fin (2^64)) : Option Bool :=
+  if h : ∀ k, packedExponent (raw k) ≠ 2047 then
+    let w := packedData raw h
+    let base := packedBase w
+    some (packedPivots 6 (fun i j _ =>
+      let x := w (packedIndex i j)
+      packedCoefficient x * 2^(x.power - base)))
+  else none
+
+-- formula stats.covariance.psd
+-- scope For 21 raw 64-bit words in lower-row order the executable model rejects exactly inputs containing a nonfinite value. Masks, sign, implicit unit, unique slots, common scaling and sequential lower-triangle updates preserve the real quadratic-form criterion, including singular matrices.
+-- open Rust to_bits, refinement of actual array traversal and in-place mutation to the model, integer library execution, compiler behavior and statistical calibration.
+theorem covariance_packed64 (raw : Fin 21 → Fin (2^64)) :
+    (packedVerdict raw = none ↔ ∃ k, (raw k).val / 2^52 % 2048 = 2047) ∧
+    (∀ k : Fin 21, ∃ i j : Fin 6, j ≤ i ∧ packedIndex i j = k ∧
+      ∀ a b : Fin 6, b ≤ a → packedIndex a b = k → a = i ∧ b = j) ∧
+    ∀ h : ∀ k, packedExponent (raw k) ≠ 2047,
+      let w := packedData raw h
+      let psd := ∀ x : Fin 6 → ℝ, 0 ≤ ∑ i, ∑ j, x i * (w (packedIndex i j)).value * x j
+      (∀ k, (w k).reassemble = (raw k).val ∧ |(w k).coefficient| < (2:ℤ)^53) ∧
+      (packedVerdict raw = some true ↔ psd) ∧ (packedVerdict raw = some false ↔ ¬ psd) := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [packedVerdict]
+    split
+    · rename_i valid
+      simp only [Option.some_ne_none, false_iff, not_exists]
+      intro k
+      rw [← packed_exponent]
+      exact valid k
+    · rename_i invalid
+      simp only [true_iff]
+      push_neg at invalid
+      simpa only [packed_exponent] using invalid
+  · intro k
+    obtain ⟨i,j,hij,eq⟩ := packed_covers k
+    refine ⟨i,j,hij,eq,?_⟩
+    intro a b hab e
+    exact packed_injective a b i j hab hij (e.trans eq.symm)
+  intro h
+  let w := packedData raw h
+  let f := fun i j => w (packedIndex i j)
+  have sym : ∀ i j, f i j = f j i := by
+    intro i j
+    dsimp only [f]
+    rw [packed_symm]
+  have pos := covariance_binary64 6 f sym
+  rw [← packed_pivots, ← packed_base w] at pos
+  dsimp only
+  refine ⟨fun k => ⟨packed_reassemble (raw k) (h k), (packed_coefficient _).2⟩, ?_⟩
+  rw [packedVerdict, dif_pos h]
+  simp only [Option.some.injEq, Bool.eq_false_iff]
+  simp only [CovarianceWord.encoded, f] at pos
+  have hc : ∀ x, packedCoefficient x = x.coefficient := fun x => (packed_coefficient x).1
+  simp only [hc]
+  exact ⟨pos.symm, not_congr pos.symm⟩
 
 end Covariance
 

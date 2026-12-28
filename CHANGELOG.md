@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.4 · 2026-12-29
+
+- Extended `stats.covariance.psd` to all 21 packed binary64 words of a symmetric 6 × 6 matrix. `Stkcraft.covariance_packed64` covers nonfinite rejection, field recovery, unique lower-triangle slots, scaling, sequential updates and both finite verdicts. The previous theorems remain available.
+- Lean 4.7.0 checked all 48 claims and their axioms. The other 47 records are unchanged. The executable model and STKCraft 0.1.118's Rust API agreed on 4,762 synthetic cases, including 128 nonfinite inputs. This finite comparison does not prove Rust execution or statistical calibration.
+- Consumers must review the new 97,106-byte v1 bundle and refresh their evidence bindings. No runtime dependency or project data change.
+
 ## 0.1.3 · 2026-12-29
 
 - The scoped claim for `sensor.fov.conic` now uses `Stkcraft.cone_half_chord`. For real unit directions it recovers the principal angle from the difference or sum chord and covers a zero dot product. The earlier component identity remains available.
