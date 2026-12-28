@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-This local 0.1.0 candidate packages the STKCraft proof sources and the reviewed
+The 0.1.1 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -36,6 +36,22 @@ verification below to check exact theorem identities and axioms.
 3. Compare the export with the packaged JSON. The consumer can verify a data
    file offline via `cargo xtask mathlib --check-bundle <file> <reviewed-sha256>`.
    It will not execute code from the bundle.
+
+## Covariance check
+
+The formula ID `stats.covariance.psd` now resolves to
+`Stkcraft.covariance_elimination`. For a symmetric integer matrix of any
+finite order, the proof reduces the real quadratic form one coordinate
+at a time. The zero pivot case requires a zero column below the pivot.
+The positive pivot case checks the integer block formed by multiplying
+the trailing block by the pivot and subtracting the outer product of
+the remaining column. A negative pivot fails. The recursion stops at
+the empty matrix. The original `covariance_pivot` lemma remains available.
+
+The theorem includes the six coordinates of an orbital state. Consumers
+must still verify how they scale binary64 measurements into integers,
+index the lower triangle and update the matrix in memory. A covariance
+that passes can still describe a poorly calibrated model.
 
 The 48 scoped claims prove only the stated propositions. Read each `remaining`
 field before applying it. They do not certify complete Rust algorithms, input

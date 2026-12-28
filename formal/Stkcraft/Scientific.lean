@@ -522,9 +522,6 @@ theorem init_denominator (e a : ℝ) (h : 0 ≤ e) (he : e<1) (ha : 0<a) :
   have hp : 0 < 1-e^2 := by nlinarith
   exact mul_pos (pow_pos ha _) (pow_pos (Real.sqrt_pos.mpr hp) _)
 
--- formula stats.covariance.psd
--- scope Exact equivalence of a positively scaled real block quadratic form with the positive or zero pivot tests, including singular blocks.
--- open IEEE binary64 decoding, array and integer implementation, recursive composition and the statistical validity of the reported uncertainty.
 theorem covariance_pivot {V : Type} [Zero V] (p scale : ℝ) (hs : 0 < scale)
     (b q : V → ℝ) (hb : b 0 = 0) (hq : q 0 = 0) :
     (∀ (x : ℝ) (y : V), 0 ≤ scale * (p*x^2 + 2*b y*x + q y)) ↔
@@ -562,6 +559,103 @@ theorem covariance_pivot {V : Type} [Zero V] (p scale : ℝ) (hs : 0 < scale)
     · apply nonneg_of_mul_nonneg_right _ hp
       rw [splitQ]
       exact add_nonneg (sq_nonneg _) (hres y)
+
+section Covariance
+open scoped BigOperators
+
+-- Exact mathematical recursion on integer entries. In the zero-pivot case
+-- the residual column must vanish and the trailing block stays unchanged.
+def covarianceChecks : (n : ℕ) → (Fin n → Fin n → ℤ) → Prop
+  | 0, _ => True
+  | n + 1, a =>
+    (a 0 0 = 0 ∧ (∀ i : Fin n, a i.succ 0 = 0) ∧
+      covarianceChecks n (fun i j => a i.succ j.succ)) ∨
+    (0 < a 0 0 ∧ covarianceChecks n (fun i j =>
+      a 0 0 * a i.succ j.succ - a i.succ 0 * a j.succ 0))
+
+private theorem covariance_split {n : ℕ} (a : Fin (n+1) → Fin (n+1) → ℤ)
+    (ha : ∀ i j, a i j = a j i) (x : Fin (n+1) → ℝ) :
+    (∑ i, ∑ j, x i * (a i j : ℝ) * x j) =
+      (a 0 0 : ℝ) * (x 0)^2 +
+      2 * (∑ i : Fin n, (a i.succ 0 : ℝ) * x i.succ) * x 0 +
+      ∑ i : Fin n, ∑ j : Fin n, x i.succ * (a i.succ j.succ : ℝ) * x j.succ := by
+  simp only [Fin.sum_univ_succ, Finset.sum_add_distrib]
+  have hc : (∑ j : Fin n, x 0 * (a 0 j.succ : ℝ) * x j.succ) =
+      (∑ i : Fin n, (a i.succ 0 : ℝ) * x i.succ) * x 0 := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [ha 0 i.succ]
+    ring
+  have hr : (∑ i : Fin n, x i.succ * (a i.succ 0 : ℝ) * x 0) =
+      (∑ i : Fin n, (a i.succ 0 : ℝ) * x i.succ) * x 0 := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  rw [hc, hr]
+  ring
+
+private theorem covariance_update {n : ℕ} (p : ℤ) (b : Fin n → ℤ)
+    (c : Fin n → Fin n → ℤ) (y : Fin n → ℝ) :
+    (p : ℝ) * (∑ i, ∑ j, y i * (c i j : ℝ) * y j) - (∑ i, (b i : ℝ) * y i)^2 =
+      ∑ i, ∑ j, y i * ((p * c i j - b i * b j : ℤ) : ℝ) * y j := by
+  rw [pow_two, Finset.sum_mul]
+  simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  push_cast
+  ring
+
+-- formula stats.covariance.psd
+-- scope For every finite symmetric integer matrix, including singular ones, the complete division-free pivot recursion is equivalent to nonnegativity of the positively scaled real quadratic form.
+-- open IEEE binary64 decoding and choice of common scale, lower-triangle array indexing, in-place updates, integer library implementation and statistical calibration.
+theorem covariance_elimination (n : ℕ) (a : Fin n → Fin n → ℤ)
+    (ha : ∀ i j, a i j = a j i) (scale : ℝ) (hs : 0 < scale) :
+    (∀ x : Fin n → ℝ, 0 ≤ scale * (∑ i, ∑ j, x i * (a i j : ℝ) * x j)) ↔ covarianceChecks n a := by
+  simp only [mul_nonneg_iff_of_pos_left hs]
+  induction n with
+  | zero => simp [covarianceChecks]
+  | succ n ih =>
+    let p := a 0 0
+    let b : Fin n → ℤ := fun i => a i.succ 0
+    let c : Fin n → Fin n → ℤ := fun i j => a i.succ j.succ
+    let d : Fin n → Fin n → ℤ := fun i j => p * c i j - b i * b j
+    let l : (Fin n → ℝ) → ℝ := fun y => ∑ i, (b i : ℝ) * y i
+    let q : (Fin n → ℝ) → ℝ := fun y => ∑ i, ∑ j, y i * (c i j : ℝ) * y j
+    have hc : ∀ i j, c i j = c j i := fun i j => ha i.succ j.succ
+    have hd : ∀ i j, d i j = d j i := by
+      intro i j
+      simp only [d, hc i j, mul_comm (b i) (b j)]
+    have hl : (∀ y, l y = 0) ↔ ∀ i, b i = 0 := by
+      constructor
+      · intro h i
+        simpa [l] using h (fun j => if i = j then 1 else 0)
+      · intro h y
+        simp [l, h]
+    have pivot := covariance_pivot (p : ℝ) 1 zero_lt_one l q
+      (by simp [l]) (by simp [q])
+    simp only [one_mul] at pivot
+    have split : (∀ x : Fin (n+1) → ℝ, 0 ≤ ∑ i, ∑ j, x i * (a i j : ℝ) * x j) ↔
+        ∀ (t : ℝ) (y : Fin n → ℝ), 0 ≤ (p : ℝ)*t^2 + 2*l y*t + q y := by
+      constructor
+      · intro h t y
+        have v := h (Fin.cons t y)
+        rw [covariance_split a ha] at v
+        simpa [l, q, p, b, c] using v
+      · intro h x
+        rw [covariance_split a ha]
+        exact h (x 0) (fun i => x i.succ)
+    have pos : (∀ y, 0 ≤ (p : ℝ) * q y - (l y)^2) ↔ covarianceChecks n d := by
+      simp only [l, q, covariance_update p b c]
+      exact ih d hd
+    have tail : (∀ y, 0 ≤ q y) ↔ covarianceChecks n c := ih c hc
+    rw [split, pivot, hl, tail, pos, covarianceChecks]
+    simp only [Int.cast_eq_zero, Int.cast_pos, p, b, c, d]
+
+end Covariance
 
 -- formula stats.mean.sample
 -- scope For a nonempty list the real arithmetic mean uniquely solves the zero residual sum equation.
