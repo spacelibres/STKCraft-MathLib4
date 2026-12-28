@@ -609,9 +609,6 @@ private theorem covariance_update {n : ℕ} (p : ℤ) (b : Fin n → ℤ)
   push_cast
   ring
 
--- formula stats.covariance.psd
--- scope For every finite symmetric integer matrix, including singular ones, the complete division-free pivot recursion is equivalent to nonnegativity of the positively scaled real quadratic form.
--- open IEEE binary64 decoding and choice of common scale, lower-triangle array indexing, in-place updates, integer library implementation and statistical calibration.
 theorem covariance_elimination (n : ℕ) (a : Fin n → Fin n → ℤ)
     (ha : ∀ i j, a i j = a j i) (scale : ℝ) (hs : 0 < scale) :
     (∀ x : Fin n → ℝ, 0 ≤ scale * (∑ i, ∑ j, x i * (a i j : ℝ) * x j)) ↔ covarianceChecks n a := by
@@ -654,6 +651,82 @@ theorem covariance_elimination (n : ℕ) (a : Fin n → Fin n → ℤ)
     have tail : (∀ y, 0 ≤ q y) ↔ covarianceChecks n c := ih c hc
     rw [split, pivot, hl, tail, pos, covarianceChecks]
     simp only [Int.cast_eq_zero, Int.cast_pos, p, b, c, d]
+
+-- IEEE 754 binary64, after extraction of the three fields. Exponent 2047
+-- is reserved for infinities and NaNs, which the caller must reject.
+structure CovarianceWord where
+  negative : Bool
+  exponent : Fin 2047
+  fraction : Fin (2^52)
+
+namespace CovarianceWord
+
+def power (w : CovarianceWord) : ℕ := max w.exponent.val 1
+
+def coefficient (w : CovarianceWord) : ℤ :=
+  (if w.negative then -1 else 1) *
+    (w.fraction.val + if w.exponent.val = 0 then 0 else (2:ℤ)^52)
+
+-- The leading unit is absent for subnormals and both signed zeros.
+noncomputable def value (w : CovarianceWord) : ℝ :=
+  (if w.negative then -1 else 1) *
+    ((if w.exponent.val = 0 then 0 else 1) + (w.fraction.val:ℝ) / 2^52) *
+    2^w.power / 2^1023
+
+def encoded (w : CovarianceWord) (base : ℕ) : ℤ :=
+  w.coefficient * 2^(w.power - base)
+
+private theorem normalize (w : CovarianceWord) (base : ℕ)
+    (h : w.coefficient ≠ 0 → base ≤ w.power) :
+    w.value = (2^base / (2:ℝ)^1075) * (w.encoded base : ℝ) := by
+  have hv : w.value = (w.coefficient:ℝ) * 2^w.power / 2^1075 := by
+    unfold value coefficient
+    split_ifs <;> push_cast <;> ring
+  rw [hv, encoded]
+  push_cast
+  by_cases hz : w.coefficient = 0
+  · simp [hz]
+  have hp : (2:ℝ)^w.power = 2^(w.power - base) * 2^base := by
+    rw [← pow_add, Nat.sub_add_cancel (h hz)]
+  rw [hp]
+  ring
+
+end CovarianceWord
+
+private def covariancePowers {n : ℕ} (w : Fin n → Fin n → CovarianceWord) : Finset ℕ :=
+  (Finset.univ.filter (fun ij : Fin n × Fin n => (w ij.1 ij.2).coefficient ≠ 0)).image
+    (fun ij => (w ij.1 ij.2).power)
+
+def covarianceBase {n : ℕ} (w : Fin n → Fin n → CovarianceWord) : ℕ :=
+  if h : (covariancePowers w).Nonempty then (covariancePowers w).min' h else 1
+
+private theorem covarianceBase_le {n : ℕ} (w : Fin n → Fin n → CovarianceWord)
+    (i j : Fin n) (h : (w i j).coefficient ≠ 0) : covarianceBase w ≤ (w i j).power := by
+  have hm : (w i j).power ∈ covariancePowers w :=
+    Finset.mem_image.mpr ⟨(i,j), Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩, rfl⟩
+  have ne : (covariancePowers w).Nonempty := ⟨_, hm⟩
+  rw [covarianceBase, dif_pos ne]
+  exact Finset.min'_le _ _ hm
+
+-- formula stats.covariance.psd
+-- scope For symmetric finite binary64 fields, including subnormals and signed zeros, the minimum nonzero effective exponent (default 1) yields exact common integer scaling. The complete pivot recursion is equivalent to nonnegativity of the original real quadratic form.
+-- open Rust field extraction and rejection of nonfinite inputs, lower-triangle array indexing, in-place updates, integer library execution and statistical calibration.
+theorem covariance_binary64 (n : ℕ) (w : Fin n → Fin n → CovarianceWord)
+    (ha : ∀ i j, w i j = w j i) :
+    (∀ x : Fin n → ℝ, 0 ≤ ∑ i, ∑ j, x i * (w i j).value * x j) ↔
+      covarianceChecks n (fun i j => (w i j).encoded (covarianceBase w)) := by
+  let a := fun i j => (w i j).encoded (covarianceBase w)
+  have sym : ∀ i j, a i j = a j i := by
+    intro i j
+    simp only [a, ha i j]
+  let s := 2^(covarianceBase w) / (2:ℝ)^1075
+  have hs : 0 < s := div_pos (pow_pos (by norm_num) _) (pow_pos (by norm_num) _)
+  have he : ∀ i j, (w i j).value = s * (a i j : ℝ) :=
+    fun i j => (w i j).normalize _ (covarianceBase_le w i j)
+  refine Iff.trans ?_ (covariance_elimination n a sym s hs)
+  apply forall_congr'
+  intro x
+  simp only [he, Finset.mul_sum, mul_left_comm (x _) s, mul_assoc]
 
 end Covariance
 
