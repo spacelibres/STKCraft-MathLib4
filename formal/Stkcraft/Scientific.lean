@@ -318,12 +318,45 @@ theorem segment_clamped_minimum (a b c : ℝ) (ha : 0 < a) :
   change a*p^2+2*b*p+c ≤ a*t^2+2*b*t+c
   nlinarith only [variational, mul_nonneg ha.le (sq_nonneg (t-p))]
 
--- formula sensor.fov.conic
--- scope The squared transverse and axial components sum to the product of squared direction lengths.
--- open Normalization, atan2 branch, angular rounding, aperture comparison and pointing.
 theorem cone_components (x y z u v w : ℝ) :
     (y*w-z*v)^2+(z*u-x*w)^2+(x*v-y*u)^2+(x*u+y*v+z*w)^2 =
       (x^2+y^2+z^2)*(u^2+v^2+w^2) := by ring
+
+private theorem chord_inverse (d : ℝ) (lo : -1 ≤ d) (hi : d ≤ 1) :
+    2 * Real.arcsin (Real.sqrt (2 - 2*d) / 2) = Real.arccos d := by
+  let t := Real.arccos d / 2
+  have ht : 2 * t = Real.arccos d := by dsimp [t]; ring
+  have h₁ : 0 ≤ t := by dsimp [t]; linarith [Real.arccos_nonneg d]
+  have h₂ : t ≤ Real.pi / 2 := by dsimp [t]; linarith [Real.arccos_le_pi d]
+  have hs := Real.sin_nonneg_of_nonneg_of_le_pi h₁ (by linarith [Real.pi_pos])
+  have hc : Real.cos t ^ 2 - Real.sin t ^ 2 = d := by
+    rw [← Real.cos_two_mul', ht, Real.cos_arccos lo hi]
+  have he : 2 - 2*d = (2 * Real.sin t)^2 := by
+    nlinarith [Real.sin_sq_add_cos_sq t]
+  rw [he, Real.sqrt_sq (by positivity : 0 ≤ 2 * Real.sin t),
+      show 2 * Real.sin t / 2 = Real.sin t by ring,
+      Real.arcsin_sin (by linarith [Real.pi_pos]) h₂, ht]
+
+-- formula sensor.fov.conic
+-- scope For two unit directions the signed dot selects a chord that recovers the principal angle, including the orthogonal and antipodal cases.
+-- open Normalization, binary64 branch decisions, angular rounding, aperture comparison and pointing.
+theorem cone_half_chord (x y z u v w : ℝ)
+    (ha : x^2 + y^2 + z^2 = 1) (hb : u^2 + v^2 + w^2 = 1) :
+    let d := x*u + y*v + z*w
+    (if 0 < d then 2 * Real.arcsin (Real.sqrt ((x-u)^2 + (y-v)^2 + (z-w)^2) / 2)
+     else if d < 0 then Real.pi - 2 * Real.arcsin (Real.sqrt ((x+u)^2 + (y+v)^2 + (z+w)^2) / 2)
+     else Real.pi / 2) = Real.arccos d := by
+  intro d
+  have minus : (x-u)^2 + (y-v)^2 + (z-w)^2 = 2 - 2*d := by dsimp [d]; nlinarith
+  have plus : (x+u)^2 + (y+v)^2 + (z+w)^2 = 2 - 2*(-d) := by dsimp [d]; nlinarith
+  have hi : d ≤ 1 := by linarith [sq_nonneg (x-u), sq_nonneg (y-v), sq_nonneg (z-w)]
+  have lo : -1 ≤ d := by linarith [sq_nonneg (x+u), sq_nonneg (y+v), sq_nonneg (z+w)]
+  rw [minus, plus, chord_inverse d lo hi, chord_inverse (-d) (by linarith) (by linarith),
+      Real.arccos_neg, sub_sub_cancel]
+  split_ifs with h k
+  · rfl
+  · rfl
+  · rw [show d = 0 by linarith, Real.arccos_zero]
 
 -- formula sensor.fov.rectangular
 -- scope A projected absolute slope bound at positive depth is equivalent to its two side planes.

@@ -51,6 +51,39 @@ fn package_contains_exactly_the_reviewed_source_snapshot() {
 }
 
 #[test]
+fn cone_claim_covers_both_chords_and_retains_the_binary64_limits() {
+    let bundle: Value = serde_json::from_slice(SCOPED_V1_JSON).unwrap();
+    let mut rows = bundle["claims"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|r| r["formulaId"] == "sensor.fov.conic");
+    let claim = rows.next().unwrap();
+    assert!(rows.next().is_none());
+    assert_eq!(claim["theorem"], "Stkcraft.cone_half_chord");
+    let statement = claim["statement"].as_str().unwrap();
+    for term in [
+        "x^2 + y^2 + z^2 = 1",
+        "u^2 + v^2 + w^2 = 1",
+        "0 < d",
+        "d < 0",
+        "(x-u)^2",
+        "(x+u)^2",
+        "Real.pi / 2",
+        "Real.arccos d",
+    ] {
+        assert!(statement.contains(term), "missing {term}");
+    }
+    for term in ["Normalization", "binary64", "aperture", "pointing"] {
+        assert!(claim["remaining"].as_str().unwrap().contains(term));
+    }
+    assert_eq!(
+        claim["axioms"],
+        serde_json::json!(["propext", "Classical.choice", "Quot.sound"])
+    );
+}
+
+#[test]
 fn covariance_claim_covers_binary64_rescaling_and_keeps_implementation_obligations() {
     let value: Value = serde_json::from_slice(SCOPED_V1_JSON).unwrap();
     let claims: Vec<_> = value["claims"]
