@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.1 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.2 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -40,18 +40,20 @@ verification below to check exact theorem identities and axioms.
 ## Covariance check
 
 The formula ID `stats.covariance.psd` now resolves to
-`Stkcraft.covariance_elimination`. For a symmetric integer matrix of any
-finite order, the proof reduces the real quadratic form one coordinate
-at a time. The zero pivot case requires a zero column below the pivot.
-The positive pivot case checks the integer block formed by multiplying
-the trailing block by the pivot and subtracting the outer product of
-the remaining column. A negative pivot fails. The recursion stops at
-the empty matrix. The original `covariance_pivot` lemma remains available.
+`Stkcraft.covariance_binary64`. It starts with symmetric matrices of finite
+sign, exponent and fraction fields. The [binary64 encoding](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_math.html)
+follows Table 2-4 of the Numerical Computation Guide. The common base is
+the minimum effective exponent among nonzero entries, or 1 for an all-zero
+or empty matrix. Both signed zeros have value zero. Subnormals share the
+power of the smallest normal without its leading unit.
 
-The theorem includes the six coordinates of an orbital state. Consumers
-must still verify how they scale binary64 measurements into integers,
-index the lower triangle and update the matrix in memory. A covariance
-that passes can still describe a poorly calibrated model.
+The proof establishes the exact positive scale from integer entries back
+to their real values. It then applies `covariance_elimination` to prove
+equivalence between nonnegativity of the real quadratic form and every
+integer pivot check, including singular blocks. The earlier theorems
+remain available. Consumers must still verify field extraction, rejection
+of nonfinite values, lower-triangle storage, updates and integer execution.
+Passing the test gives no assurance of statistical calibration.
 
 The 48 scoped claims prove only the stated propositions. Read each `remaining`
 field before applying it. They do not certify complete Rust algorithms, input

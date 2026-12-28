@@ -1,5 +1,12 @@
 # Changes
 
+## 0.1.2 · 2026-12-28
+
+- Extended `stats.covariance.psd` to finite binary64 fields, including subnormals and signed zeros. The common scale selected from nonzero entries, the empty fallback and all integer pivots preserve the real quadratic-form criterion.
+- The scoped v1 format and formula ID stay stable. Review `Stkcraft.covariance_binary64`, pin the new 83,605-byte bundle and regenerate host bindings. Both earlier pivot theorems remain available.
+- Lean 4.7.0 with the pinned mathlib revision checked all 48 claims and their axioms. The other 47 statements, scopes and open obligations stayed unchanged. Locked Rust tests, Clippy, a Windows release build and a WASM target check passed.
+- Rust field extraction, nonfinite input handling, storage, updates, integer library execution and statistical calibration remain outside the proof.
+
 ## 0.1.1 · 2026-12-28
 
 - Extended `stats.covariance.psd` from one pivot to the entire recursion for finite symmetric integer matrices. The proof covers singular matrices and a positive scale on the real quadratic form.
