@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.5 · 2026-12-29
+
+- Added a separate GeoCalc proof source for DAF record offsets, CK directory groups and extents, type 2 record count inversion and type 6 mini-segment ranges. Consumers can pin the exact source via `CK_LAYOUT_LEAN` and `CK_LAYOUT_SHA256`.
+- Lean 4.7.0 and mathlib4 at `a45ae63747140c1b2cbad9d46f518015c047047a` checked all seven theorems with only propext, Classical.choice and Quot.sound. Integer premises exclude decoding, physical pointing accuracy and Rust correspondence.
+- The original 48-claim bundle and digest stay unchanged. No numerical dependency, tag or registry publication.
+
 ## 0.1.4 · 2026-12-29
 
 - Extended `stats.covariance.psd` to all 21 packed binary64 words of a symmetric 6 × 6 matrix. `Stkcraft.covariance_packed64` covers nonfinite rejection, field recovery, unique lower-triangle slots, scaling, sequential updates and both finite verdicts. The previous theorems remain available.
