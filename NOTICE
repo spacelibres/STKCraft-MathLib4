@@ -1,0 +1,13 @@
+STKCraft-MathLib4
+
+The eight inputs under formal/ originate in STKCraft at revision
+85c352bc7da326ec1a7ab0bddc86e7c357e95068. They retain the STKCraft notice.
+
+Copyright (c) 2026 the STKCraft contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE).
+
+The scoped JSON is generated from these inputs. Lean, mathlib4 and their
+compiled dependencies are external verification tools and are not distributed
+in this package. The license above covers the extracted proof files, their
+generated evidence and the Rust package.
