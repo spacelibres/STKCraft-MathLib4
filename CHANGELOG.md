@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.3 · 2026-12-29
+
+- The scoped claim for `sensor.fov.conic` now uses `Stkcraft.cone_half_chord`. For real unit directions it recovers the principal angle from the difference or sum chord and covers a zero dot product. The earlier component identity remains available.
+- Lean 4.7.0 with the pinned mathlib revision checked all 48 statements and their axioms. The other 47 records remain unchanged. Consumers must review the new 85,720-byte bundle and refresh their local bindings.
+- This does not certify binary64 normalization or rounding, pointing, selection of a branch on a computer or comparison with a physical aperture. No runtime dependency or data migration.
+
 ## 0.1.2 · 2026-12-28
 
 - Extended `stats.covariance.psd` to finite binary64 fields, including subnormals and signed zeros. The common scale selected from nonzero entries, the empty fallback and all integer pivots preserve the real quadratic-form criterion.

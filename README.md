@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.2 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.3 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -36,6 +36,18 @@ verification below to check exact theorem identities and axioms.
 3. Compare the export with the packaged JSON. The consumer can verify a data
    file offline via `cargo xtask mathlib --check-bundle <file> <reviewed-sha256>`.
    It will not execute code from the bundle.
+
+## Direction angles
+
+For two simultaneous unit directions in one orthonormal frame,
+`Stkcraft.cone_half_chord` identifies the signed dot product branch,
+the lengths of the shorter chords and the principal angle in radians.
+It includes the aligned, orthogonal and opposite cases.
+See [NAIF VSEP](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/vsep_c.html)
+for the geometric convention. There is no assumption that a Rust vector
+has been normalized correctly. Proving that step, binary64 branch
+selection, transcendental evaluation and the final aperture test remains
+separate. The earlier `Stkcraft.cone_components` lemma remains available.
 
 ## Covariance check
 
