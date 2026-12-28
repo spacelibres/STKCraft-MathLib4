@@ -19,4 +19,4 @@ pub const SCOPED_V1_JSON: &[u8] = include_bytes!("../evidence/scoped.json");
 
 /// SHA-256 of the shipped bytes. This describes the artifact and grants no trust.
 pub const SCOPED_V1_SHA256: &str =
-    "0f8676560e56509fe2c27192c164180d52b19ecf91fe0420b7822e1d0aeb359d";
+    "96070fe37f9f1467240c40e6a509133aea3de480cf7071017180c6278bcf2c7b";

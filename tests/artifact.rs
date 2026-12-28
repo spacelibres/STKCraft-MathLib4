@@ -49,3 +49,34 @@ fn package_contains_exactly_the_reviewed_source_snapshot() {
         assert!(claim.get("certifiedOutput").is_none() && claim.get("inputsSha256").is_none());
     }
 }
+
+#[test]
+fn covariance_claim_covers_all_integer_pivots_and_keeps_implementation_obligations() {
+    let value: Value = serde_json::from_slice(SCOPED_V1_JSON).unwrap();
+    let claims: Vec<_> = value["claims"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|claim| claim["formulaId"] == "stats.covariance.psd")
+        .collect();
+    assert_eq!(claims.len(), 1);
+    let claim = claims[0];
+    assert_eq!(claim["theorem"], "Stkcraft.covariance_elimination");
+    let statement = claim["statement"].as_str().unwrap();
+    for text in [
+        "Fin n → Fin n → ℤ",
+        "a i j = a j i",
+        "0 < scale",
+        "↔ covarianceChecks n a",
+    ] {
+        assert!(statement.contains(text), "missing {text}");
+    }
+    let remaining = claim["remaining"].as_str().unwrap();
+    for text in ["binary64", "array", "statistical"] {
+        assert!(remaining.contains(text));
+    }
+    assert_eq!(
+        claim["axioms"],
+        serde_json::json!(["propext", "Classical.choice", "Quot.sound"])
+    );
+}
