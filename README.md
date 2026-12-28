@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.4 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.5 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -19,6 +19,23 @@ Run `cargo test --offline --locked` after dependencies have been cached. The tes
 matches the embedded bytes to all eight files, checks source digests and the
 scope fields, and rejects missing or additional claims by count. Use the host
 verification below to check exact theorem identities and axioms.
+
+## GeoCalc CK layout
+
+[CkLayout.lean](formal/GeoCalc/CkLayout.lean) is a separate input for the
+GeoCalc reader. It follows the [DAF record convention](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/daf.html)
+and [CK segment layouts](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/ck.html).
+After checking the revision and the SHA-256 of `CK_LAYOUT_LEAN`, run
+`lake env lean -DwarningAsError=true GeoCalc/CkLayout.lean` in `formal/`.
+Verify the seven printed axiom lists against propext, Classical.choice
+and Quot.sound. The original v1 JSON carries only the host's eight source
+files. Its offline check does not cover this separate input.
+
+The natural-number model assumes validated integer controls and matching
+physical lengths. It covers record bounds, packet offsets, the CK2 count,
+group selection and CK6 tail and pointer arithmetic. It excludes binary
+decoding, generic packet semantics, time conversion, interpolation,
+rotation accuracy and the correspondence of any program to these statements.
 
 ## Proof verification
 
