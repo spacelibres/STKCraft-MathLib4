@@ -37,9 +37,9 @@ pub const QUATERNION_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Quaternion.
 pub const QUATERNION_SHA256: &str =
     "b9a06fb6656fea23c857d748386ccd841580ac5118e6d78a57fa2cc2bc6ce97a";
 
-/// Real CK clock windows and integer witnesses for two rounded lower endpoints.
+/// CK tick windows, two endpoint witnesses and absolute epoch budgets.
 pub const CK_WINDOW_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/CkWindow.lean");
 
 /// Digest of the separate LF proof source. Verify the independent host pin.
 pub const CK_WINDOW_SHA256: &str =
-    "5141cd3cc3881af88d891b5c26596096a3a8fe258f41b4c9c8ee4592329602d9";
+    "58757df42a375b6452028ddca8cfae5d6abd27f7916d412b0cecaaa65f1b5b34";
