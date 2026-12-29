@@ -31,6 +31,38 @@ fn changelog_starts_at_the_package_and_descends_without_duplicates() {
 }
 
 #[test]
+fn independent_ck_history_has_its_own_checked_source() {
+    use stkcraft_mathlib4::{CK_HISTORY_LEAN, CK_HISTORY_SHA256};
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("formal/GeoCalc/CkHistory.lean");
+    let src = fs::read(path).unwrap();
+    assert_eq!(src, CK_HISTORY_LEAN);
+    assert_eq!(
+        format!("{:x}", Sha256::digest(CK_HISTORY_LEAN)),
+        CK_HISTORY_SHA256
+    );
+    let text = std::str::from_utf8(&src).unwrap();
+    assert!(!text.contains("sorry") && !text.contains("axiom "));
+    let names = [
+        "ck_scan_miss",
+        "ck_scan_priority",
+        "ck_batch_reset",
+        "ck_batch_reverse",
+        "ck_gap_earlier",
+        "ck_gap_later",
+        "ck_rate_change",
+        "ck_rate_agree",
+    ];
+    let printed: Vec<_> = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("#print axioms Stkcraft.GeoCalc."))
+        .collect();
+    assert_eq!(printed, names);
+    for name in names {
+        assert!(text.contains(&format!("theorem {name} ")));
+    }
+}
+
+#[test]
 fn ck_clock_witnesses_are_bound_to_the_binary64_inputs() {
     use stkcraft_mathlib4::{CK_WINDOW_LEAN, CK_WINDOW_SHA256};
     assert_eq!(
