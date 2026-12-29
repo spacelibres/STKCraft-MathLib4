@@ -50,3 +50,10 @@ pub const CK_HISTORY_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/CkHistory.l
 /// LF source digest. Consumers must check an independently reviewed pin.
 pub const CK_HISTORY_SHA256: &str =
     "42a34e143ee74418805cac2977ad2dfe6bd03939c524d089371293901507dcc9";
+
+/// Exact arity, positivity and adjacent-distance tests for PCK constants.
+pub const PCK_CONSTANTS_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/PckConstants.lean");
+
+/// LF source digest. Independent verification pins this value outside the package.
+pub const PCK_CONSTANTS_SHA256: &str =
+    "fe64b8c5e76ed4dd32ce612017b2432c4b7f128dbca912d23038c289d871386a";

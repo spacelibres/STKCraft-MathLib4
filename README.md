@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.10 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.11 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -21,6 +21,15 @@ scope fields, and rejects missing or additional claims by count. Use the host
 verification below to check exact theorem identities and axioms.
 
 ## Independent CK queries
+
+Compare `PCK_CONSTANTS_LEAN` with an independent pin of `PCK_CONSTANTS_SHA256`.
+From `formal/`, run `lake env lean -DwarningAsError=true GeoCalc/PckConstants.lean`
+and check the seven axiom reports. The check uses one positive GM and three
+positive axes in source order. The distance lemma supports exact rational
+controls with positive denominators. The nearest-point result requires an
+ordered grid and both neighboring values. Ties require a separate check
+of the even index. The Rust decimal parser and the correspondence between
+indices and binary64 encoding are outside this proof.
 
 Verify `CK_HISTORY_LEAN` against an independent pin of `CK_HISTORY_SHA256`.
 From `formal/`, run `lake env lean -DwarningAsError=true GeoCalc/CkHistory.lean`
