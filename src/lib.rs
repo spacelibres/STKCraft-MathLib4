@@ -65,3 +65,10 @@ pub const BINARY64_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Binary64.lean
 /// Pin the LF bytes independently and verify the imported sources before checking.
 pub const BINARY64_SHA256: &str =
     "5f5a44504c8f793f9eebdd87dc8239468179b939b78e9504532288e783949882";
+
+/// Nonnegative ASCII decimal tokens with a checked nearest-even word.
+pub const DECIMAL64_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Decimal64.lean");
+
+/// Consumers also pin Binary64.lean and its transitive imports.
+pub const DECIMAL64_SHA256: &str =
+    "08e1433f1f92c9f0b9923fc3cf3a1375e0797a70a3ab208e57d09d23885b1f43";

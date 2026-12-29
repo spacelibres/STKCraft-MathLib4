@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.12 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.13 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -19,6 +19,26 @@ Run `cargo test --offline --locked` after dependencies have been cached. The tes
 matches the embedded bytes to all eight files, checks source digests and the
 scope fields, and rejects missing or additional claims by count. Use the host
 verification below to check exact theorem identities and axioms.
+
+## ASCII decimal certificates
+
+[Decimal64.lean](formal/GeoCalc/Decimal64.lean) checks a bounded subset of
+[NAIF text kernel numbers](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/kernel.html).
+Each token has at most 128 ASCII bytes, an optional plus, at least one digit
+across the two sides of an optional point, and an optional signed E/e or
+D/d exponent of magnitude at most 400. Negative significands are excluded.
+The model proves positional accumulation, decimal scaling, a positive
+denominator and unique nearest-even rounding on the finite nonnegative grid.
+The exact input must fit the grid range and only exact zero may round to zero.
+
+Pin `DECIMAL64_LEAN`, its digest `DECIMAL64_SHA256` and the imports independently.
+From `formal/`, run `lake build Stkcraft.Scientific`, create the directory
+`.lake/build/lib/GeoCalc`, then run
+`lake env lean -DwarningAsError=true -R . -o .lake/build/lib/GeoCalc/Binary64.olean GeoCalc/Binary64.lean`
+and `lake env lean -DwarningAsError=true GeoCalc/Decimal64.lean`.
+Instantiate `decimal64_certificate` with byte literals, a word and `by decide`.
+The claim concerns that pair only. File selection, assignments, units,
+physical validity and Rust implementation correspondence remain external.
 
 ## Finite binary64 rounding
 
