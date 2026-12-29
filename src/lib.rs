@@ -19,9 +19,9 @@ pub const SCOPED_V1_JSON: &[u8] = include_bytes!("../evidence/scoped.json");
 
 /// SHA-256 of the shipped bytes. This describes the artifact and grants no trust.
 pub const SCOPED_V1_SHA256: &str =
-    "70a80cd41f0777c9ba646a047cb514243fa3ab13a42a3ea9299f4d847ed9bd7f";
+    "1e1c1c6877f0f44dfb64fa612a91d82eb41ab18fa9bb298a90f29c24dae5212f";
 
-/// Standalone GeoCalc source, separate from the 48-claim host bundle.
+/// Standalone GeoCalc source, separate from the 50-claim host bundle.
 /// Verify against an independent pin before running any external checker.
 pub const CK_LAYOUT_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/CkLayout.lean");
 

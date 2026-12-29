@@ -1,10 +1,20 @@
 # STKCraft-MathLib4
 
-The 0.1.15 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.16 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
 JSON to change a formula or its scope.
+
+## Orbital frames and sampled rates
+
+In [Scientific.lean](formal/Stkcraft/Scientific.lean), `orbital_ntc`
+uses a unit velocity with positive in-track component in a right-handed
+RIC basis. The resulting normal points outward and the in-plane rotation
+preserves squared length. See the [Relative Motion conventions](https://help.agi.com/stk/Subsystems/dataProviders/Content/html/dataProviders/Relative_Motion.htm).
+`sampled_secants` checks the slope of a quadratic on a nonuniform grid
+and the curvature terms in both adjacent secants. The proof assumes
+positive time steps and does not bound the error on a sampled orbit.
 
 ## Relative geometry
 
@@ -224,7 +234,7 @@ pivots of `covariance_binary64`, including singular blocks. Consumers must
 still verify Rust bit access, traversal, mutation, integer library and
 compiler behavior. The result gives no assurance of statistical calibration.
 
-The 48 scoped claims prove only the stated propositions. Read each `remaining`
+The 50 scoped claims prove only the stated propositions. Read each `remaining`
 field before applying it. They do not certify complete Rust algorithms, input
 quality, numerical precision or product compatibility. See [NOTICE](NOTICE)
 for provenance and licensing.
