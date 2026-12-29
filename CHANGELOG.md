@@ -1,5 +1,15 @@
 # Changes
 
+## 0.1.13 · 2026-12-29
+
+- Package the bounded ASCII decimal model and digest. Six theorems
+  connect decimal positions and scale to the existing nearest-even
+  binary64 certificate, including denominator positivity and uniqueness.
+- Lean 4.7.0 checked all six axiom reports, malformed input and range
+  controls, and two independent long-token instantiations. Rust checks
+  cover source identity, imports and ordered declarations. No runtime
+  change, file parser proof, physical validation or publication.
+
 ## 0.1.12 · 2026-12-29
 
 - Reuse the packed-word decoder from Scientific.lean to prove the step
