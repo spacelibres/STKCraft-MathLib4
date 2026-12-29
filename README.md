@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.5 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.6 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -19,6 +19,19 @@ Run `cargo test --offline --locked` after dependencies have been cached. The tes
 matches the embedded bytes to all eight files, checks source digests and the
 scope fields, and rejects missing or additional claims by count. Use the host
 verification below to check exact theorem identities and axioms.
+
+## Quaternion scaling
+
+Use `QUATERNION_LEAN` and an independent pin for `QUATERNION_SHA256`.
+Run `lake env lean -DwarningAsError=true GeoCalc/Quaternion.lean` from
+`formal/` and inspect the seven axiom reports. The real-number model uses
+the scalar-first [NAIF Q2M](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/q2m_c.html)
+convention. The four components share a positive divisor. The projected
+derivative uses the same divisor as the quaternion. Gram and determinant
+identities apply to the numerator before division by the positive squared
+length. See [the formal statements](formal/GeoCalc/Quaternion.lean).
+These checks do not certify floating-point arithmetic, interpolation,
+kernel validity, angular velocity or the Rust implementation.
 
 ## GeoCalc CK layout
 

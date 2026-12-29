@@ -28,3 +28,11 @@ pub const CK_LAYOUT_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/CkLayout.lea
 /// SHA-256 of the original LF bytes. The source alone does not attest execution.
 pub const CK_LAYOUT_SHA256: &str =
     "1a9ed27569f9e8036342163fa8421763d5b8755eeee933ee2ccde399392ecdc9";
+
+/// Exact real identities for scalar-first rotations and common scaling.
+/// The consumer must verify the input before invoking a pinned Lean checker.
+pub const QUATERNION_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Quaternion.lean");
+
+/// SHA-256 of the LF source, independent of the layout and formula bundles.
+pub const QUATERNION_SHA256: &str =
+    "b9a06fb6656fea23c857d748386ccd841580ac5118e6d78a57fa2cc2bc6ce97a";
