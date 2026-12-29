@@ -1,6 +1,6 @@
 [package]
 name = "stkcraft-mathlib4"
-version = "0.1.14"
+version = "0.1.15"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 description = "Offline scoped theorem evidence for STKCraft consumers"
@@ -11,6 +11,7 @@ include = [
     "/formal/GeoCalc/Quaternion.lean", "/formal/GeoCalc/CkWindow.lean", "/formal/GeoCalc/CkHistory.lean",
     "/formal/GeoCalc/PckConstants.lean", "/formal/GeoCalc/Binary64.lean",
     "/formal/GeoCalc/Decimal64.lean", "/formal/GeoCalc/Osculating.lean",
+    "/formal/GeoCalc/Relative.lean",
     "/formal/Stkcraft/*.lean", "/formal/lake-manifest.json", "/formal/lean-toolchain",
     "/LICENSE-APACHE", "/LICENSE-MIT", "/NOTICE", "/README.md", "/CHANGELOG.md"
 ]

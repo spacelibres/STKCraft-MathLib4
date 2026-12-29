@@ -1,10 +1,19 @@
 # STKCraft-MathLib4
 
-The 0.1.14 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.15 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
 JSON to change a formula or its scope.
+
+## Relative geometry
+
+[Relative.lean](formal/GeoCalc/Relative.lean) proves the range derivative
+for differentiable simultaneous Cartesian states. It checks both axial
+signs, endpoint reversal, the local polar rate identities and a speed
+decomposition. The angular charts require nonzero projected distance.
+Reported model velocities need not differentiate an interpolated position.
+The proof does not certify propagation, the angular branch or binary64.
 
 ## Osculating elements
 
