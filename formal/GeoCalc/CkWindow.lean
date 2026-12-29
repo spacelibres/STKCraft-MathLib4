@@ -61,6 +61,40 @@ theorem ck_lower_6140 :
   unfold lowerWitness
   apply ck_nearest_grid <;> norm_num
 
+/-- The inverse and forward map use the same affine segment.
+This hypothesis is essential when the clock coefficients change. -/
+theorem ck_et_inverse (t epoch origin rate : ℝ) (hr : 0 < rate) :
+    epoch + ((origin + (t - epoch) / rate) - origin) * rate = t := by
+  rw [add_comm origin, add_sub_cancel_right, div_mul_cancel₀ _ hr.ne']
+  ring
+
+/-- Separate conversion and selection shifts, both measured in TDB seconds. -/
+theorem ck_et_residual (t clock selected : ℝ) :
+    selected - t = (clock - t) + (selected - clock) := by
+  ring
+
+/-- After decoding each finite value to a common positive unit, compare
+the integer difference directly. No subtraction of machine floats is assumed. -/
+theorem ck_et_units (a b limit : ℤ) (u : ℝ) (hu : 0 < u) :
+    |(a : ℝ) * u - (b : ℝ) * u| ≤ (limit : ℝ) * u ↔ |a - b| ≤ limit := by
+  rw [← sub_mul, abs_mul, abs_of_pos hu, mul_le_mul_right hu]
+  norm_cast
+
+/-- A zero budget on both conversions forces the hit and the round
+trip to agree with the original epoch. -/
+theorem ck_et_exact (t clock selected : ℝ) :
+    |clock - t| ≤ 0 ∧ |selected - t| ≤ 0 ↔ clock = t ∧ selected = t := by
+  simp only [abs_nonpos_iff, sub_eq_zero]
+
+/-- A zero clock tick offset alone cannot certify a time match.
+If the inverse crosses into a new calibration after a positive jump,
+the forward result can be beyond the entire allowed budget. -/
+theorem ck_et_gap (t next tick edge rate budget : ℝ)
+    (ht : t + budget < next) (hk : edge ≤ tick) (hr : 0 < rate) :
+    budget < |next + (tick - edge) * rate - t| := by
+  have h := mul_nonneg (sub_nonneg.mpr hk) hr.le
+  exact lt_of_lt_of_le (by linarith : budget < next + (tick - edge) * rate - t) (le_abs_self _)
+
 end Stkcraft.GeoCalc
 
 #print axioms Stkcraft.GeoCalc.ck_window
@@ -70,3 +104,8 @@ end Stkcraft.GeoCalc
 #print axioms Stkcraft.GeoCalc.ck_nearest_grid
 #print axioms Stkcraft.GeoCalc.ck_lower_260
 #print axioms Stkcraft.GeoCalc.ck_lower_6140
+#print axioms Stkcraft.GeoCalc.ck_et_inverse
+#print axioms Stkcraft.GeoCalc.ck_et_residual
+#print axioms Stkcraft.GeoCalc.ck_et_units
+#print axioms Stkcraft.GeoCalc.ck_et_exact
+#print axioms Stkcraft.GeoCalc.ck_et_gap

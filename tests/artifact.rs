@@ -21,6 +21,11 @@ fn ck_clock_witnesses_are_bound_to_the_binary64_inputs() {
         "ck_nearest_grid",
         "ck_lower_260",
         "ck_lower_6140",
+        "ck_et_inverse",
+        "ck_et_residual",
+        "ck_et_units",
+        "ck_et_exact",
+        "ck_et_gap",
     ];
     let expected: Vec<_> = names
         .iter()

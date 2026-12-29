@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.7 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.8 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -24,9 +24,16 @@ verification below to check exact theorem identities and axioms.
 
 Check `CK_WINDOW_LEAN` against an independent pin of `CK_WINDOW_SHA256`.
 From `formal/`, run `lake env lean -DwarningAsError=true GeoCalc/CkWindow.lean`
-and audit all seven reports. [NAIF CKGP](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/ckgp_c.html)
+and audit all twelve reports. [NAIF CKGP](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/ckgp_c.html)
 distinguishes the requested time from the returned clock. A constant-rate
 clock model applies only within its own coefficient interval.
+
+[NAIF SCE2C](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/sce2c_c.html)
+converts ET to continuous ticks. Compare both the time obtained from those
+ticks and the actual CK epoch to the original ET. In `ck_et_units` the unit
+can be 2⁻¹⁰⁷⁴ second for finite binary64 inputs. The integer comparison assumes
+correct decoding. The inverse identity applies only within one affine
+segment of the parallel scale, without a TT to TDB conversion.
 
 The Rust test decodes the binary64 inputs of two CK5 boundary cases in units
 of 2⁻⁵⁵. For requests 260.1625 and 6140.1625 with a tolerance of 0.1 tick,
