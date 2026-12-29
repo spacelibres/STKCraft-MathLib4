@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.7 · 2026-12-29
+
+- Expose a separate CK window proof and digest through Rust. Four real identities cover interval selection, exact queries, endpoint perturbations and an affine clock. Three integer results check two CK5 boundary cases against their local grids.
+- Match the integer witnesses to binary64 requests in Rust. Lean 4.7.0 with mathlib4 `a45ae63747140c1b2cbad9d46f518015c047047a` reported only propext, Classical.choice and Quot.sound.
+- Prior proof sources and the 48-claim document are unchanged. No entire floating-point or CK evaluation proof, runtime dependency, tag or registry release.
+
 ## 0.1.6 · 2026-12-29
 
 - Added seven quaternion theorems on real components, including the signed stress family, scaled product and derivative identities, Gram matrix and determinant. The optional source and its digest are available through the Rust library.

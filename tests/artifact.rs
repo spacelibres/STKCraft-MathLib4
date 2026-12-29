@@ -6,6 +6,70 @@ use std::{collections::BTreeMap, fs, path::Path};
 use stkcraft_mathlib4::{SCOPED_V1_JSON, SCOPED_V1_SHA256};
 
 #[test]
+fn ck_clock_witnesses_are_bound_to_the_binary64_inputs() {
+    use stkcraft_mathlib4::{CK_WINDOW_LEAN, CK_WINDOW_SHA256};
+    assert_eq!(
+        format!("{:x}", Sha256::digest(CK_WINDOW_LEAN)),
+        CK_WINDOW_SHA256
+    );
+    let text = std::str::from_utf8(CK_WINDOW_LEAN).unwrap();
+    let names = [
+        "ck_window",
+        "ck_exact",
+        "ck_endpoint_error",
+        "ck_clock_offset",
+        "ck_nearest_grid",
+        "ck_lower_260",
+        "ck_lower_6140",
+    ];
+    let expected: Vec<_> = names
+        .iter()
+        .map(|name| format!("#print axioms Stkcraft.GeoCalc.{name}"))
+        .collect();
+    let actual: Vec<_> = text
+        .lines()
+        .filter(|l| l.starts_with("#print axioms"))
+        .collect();
+    assert_eq!(actual, expected);
+    for name in names {
+        assert!(text.contains(&format!("theorem {name} ")));
+    }
+    assert!(!text.contains("sorry") && !text.contains("axiom "));
+    assert!(
+        !std::str::from_utf8(SCOPED_V1_JSON)
+            .unwrap()
+            .contains("GeoCalc/CkWindow")
+    );
+    // Decode positive normal binary64 values into units of 2^-55 exactly.
+    let units = |v: f64| {
+        let bits = v.to_bits();
+        let exponent = i32::try_from(bits >> 52).unwrap() - 1023;
+        let mantissa = i128::from((bits & ((1 << 52) - 1)) | (1 << 52));
+        assert!((-4..=12).contains(&exponent));
+        let numerator = mantissa << (exponent + 4);
+        assert_eq!(numerator % 2, 0);
+        numerator / 2
+    };
+    for (t, m, excess) in [
+        (260.1625_f64, 260.0625_f64, 819),
+        (6140.1625, 6140.0625, 13107),
+    ] {
+        let r = 0.1_f64;
+        let step = units(f64::from_bits(m.to_bits() + 1)) - units(m);
+        assert_eq!(t - r, m);
+        assert!(t - m > r);
+        assert_eq!(units(t) - units(r) - units(m), excess);
+        assert!(text.contains(&format!(
+            "lowerWitness {} {} {} {} ",
+            units(t),
+            units(r),
+            units(m),
+            step
+        )));
+    }
+}
+
+#[test]
 fn quaternion_source_and_named_audits_are_bound_separately() {
     use stkcraft_mathlib4::{QUATERNION_LEAN, QUATERNION_SHA256};
     assert_eq!(
