@@ -6,6 +6,43 @@ use std::{collections::BTreeMap, fs, path::Path};
 use stkcraft_mathlib4::{SCOPED_V1_JSON, SCOPED_V1_SHA256};
 
 #[test]
+fn quaternion_source_and_named_audits_are_bound_separately() {
+    use stkcraft_mathlib4::{QUATERNION_LEAN, QUATERNION_SHA256};
+    assert_eq!(
+        format!("{:x}", Sha256::digest(QUATERNION_LEAN)),
+        QUATERNION_SHA256
+    );
+    let text = std::str::from_utf8(QUATERNION_LEAN).unwrap();
+    let names = [
+        "q_scale_bounds",
+        "q_len_scale",
+        "q_product_scale",
+        "q_gram",
+        "q_det",
+        "q_rate_scale",
+        "q_stress",
+    ];
+    let expected: Vec<_> = names
+        .iter()
+        .map(|name| format!("#print axioms Stkcraft.GeoCalc.{name}"))
+        .collect();
+    let actual: Vec<_> = text
+        .lines()
+        .filter(|l| l.starts_with("#print axioms"))
+        .collect();
+    assert_eq!(actual, expected);
+    for name in names {
+        assert!(text.contains(&format!("theorem {name} ")));
+    }
+    assert!(!text.contains("sorry") && !text.contains("axiom "));
+    assert!(
+        !std::str::from_utf8(SCOPED_V1_JSON)
+            .unwrap()
+            .contains("GeoCalc/Quaternion")
+    );
+}
+
+#[test]
 fn ck_layout_is_a_separate_seven_theorem_audit() {
     use stkcraft_mathlib4::{CK_LAYOUT_LEAN, CK_LAYOUT_SHA256};
     assert_eq!(

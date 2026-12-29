@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.6 · 2026-12-29
+
+- Added seven quaternion theorems on real components, including the signed stress family, scaled product and derivative identities, Gram matrix and determinant. The optional source and its digest are available through the Rust library.
+- Lean 4.7.0 and mathlib4 `a45ae63747140c1b2cbad9d46f518015c047047a` reported only propext, Classical.choice and Quot.sound. No binary64 or complete CK evaluation proof is claimed.
+- No change to the 48-claim formula or CK layout sources. No runtime dependency, tag or registry release.
+
 ## 0.1.5 · 2026-12-29
 
 - Added a separate GeoCalc proof source for DAF record offsets, CK directory groups and extents, type 2 record count inversion and type 6 mini-segment ranges. Consumers can pin the exact source via `CK_LAYOUT_LEAN` and `CK_LAYOUT_SHA256`.
