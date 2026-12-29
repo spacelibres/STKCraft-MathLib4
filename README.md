@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.11 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.12 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -20,7 +20,35 @@ matches the embedded bytes to all eight files, checks source digests and the
 scope fields, and rejects missing or additional claims by count. Use the host
 verification below to check exact theorem identities and axioms.
 
-## Independent CK queries
+## Finite binary64 rounding
+
+[Binary64.lean](formal/GeoCalc/Binary64.lean) imports the existing packed
+word decoder in [Scientific.lean](formal/Stkcraft/Scientific.lean). The
+[field layout and nearest-even convention](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_math.html)
+determine the sign, exponent, significand and tie rule. The model ranges
+from positive zero through the largest positive finite encoding. It includes
+subnormal numbers and exponent transitions. No uniform spacing is assumed.
+
+Given natural numbers `n` and `d` with `d > 0`, the exact error of a
+candidate is multiplied by `d * 2^1075`. This is an integer comparison
+using the same scale for each word. The order and parity proofs justify
+checking just the existing neighbors. `binary64_certificate` turns a
+successful `check64` into a theorem about the unique nearest-even word
+on the finite grid. The theorem also covers the two endpoints. For inputs
+above the largest finite value it describes only this grid, never the
+decision to overflow to infinity.
+
+Check `BINARY64_LEAN` against an independently reviewed `BINARY64_SHA256`,
+and the imported sources against the reviewed formula bundle. In a clean
+`formal/` with the pinned Lake packages run `lake build Stkcraft.Scientific`
+and `lake env lean -DwarningAsError=true GeoCalc/Binary64.lean`. Audit
+all eight axiom reports. Ten exact examples exercise zero, subnormals,
+the normal boundary, ties around one and the largest finite value.
+The certificate takes integers and a bit pattern. Derivation of those
+inputs from decimal text, source authenticity, Rust execution and physical
+accuracy remain separate obligations.
+
+## Planetary constants
 
 Compare `PCK_CONSTANTS_LEAN` with an independent pin of `PCK_CONSTANTS_SHA256`.
 From `formal/`, run `lake env lean -DwarningAsError=true GeoCalc/PckConstants.lean`
@@ -29,7 +57,10 @@ positive axes in source order. The distance lemma supports exact rational
 controls with positive denominators. The nearest-point result requires an
 ordered grid and both neighboring values. Ties require a separate check
 of the even index. The Rust decimal parser and the correspondence between
-indices and binary64 encoding are outside this proof.
+indices and binary64 encoding are outside this proof. The separate binary64
+result above supplies the grid and parity for finite nonnegative words.
+
+## Independent CK queries
 
 Verify `CK_HISTORY_LEAN` against an independent pin of `CK_HISTORY_SHA256`.
 From `formal/`, run `lake env lean -DwarningAsError=true GeoCalc/CkHistory.lean`
