@@ -1,10 +1,23 @@
 # STKCraft-MathLib4
 
-The 0.1.13 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.14 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
 JSON to change a formula or its scope.
+
+## Osculating elements
+
+[Osculating.lean](formal/GeoCalc/Osculating.lean) checks Lagrange's identity,
+the eccentricity vector norm, the relation of eccentricity to specific energy,
+the three conic classes and the nonparabolic periapsis equation. Use the same
+inertial origin, epoch and positive GM throughout, with positive radius and
+nonzero angular momentum. See the [NAIF oscltx specification](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/oscltx_c.html)
+for the state convention. These real identities leave numerical thresholds,
+singular angles, propagation and time scaling unverified.
+
+Pin `OSCULATING_LEAN` and `OSCULATING_SHA256`. Check the seven declarations
+from `formal/` with `lake env lean -DwarningAsError=true GeoCalc/Osculating.lean`.
 
 ## Rust consumers
 
