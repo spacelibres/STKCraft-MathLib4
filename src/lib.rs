@@ -72,3 +72,10 @@ pub const DECIMAL64_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Decimal64.le
 /// Consumers also pin Binary64.lean and its transitive imports.
 pub const DECIMAL64_SHA256: &str =
     "08e1433f1f92c9f0b9923fc3cf3a1375e0797a70a3ab208e57d09d23885b1f43";
+
+/// Real-valued conic identities for inertial states relative to the central body.
+pub const OSCULATING_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Osculating.lean");
+
+/// Verify the LF bytes and independently check the Mathlib import and axioms.
+pub const OSCULATING_SHA256: &str =
+    "45dc0d98e9f7e3b195037bfc13db1893a42a68ef5a1867ec85b13dedeb7a57bb";

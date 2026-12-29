@@ -1,5 +1,14 @@
 # Changes
 
+## 0.1.14 · 2026-12-30
+
+- Export the independent osculating conic source and digest for G2 and F2.
+  Consumers keep their own pins. No change to the scoped formula registry.
+- Lean 4.7.0 verified seven real identities with the pinned mathlib and
+  audited their axioms. Rust checks bind the source and declaration order.
+  Floating-point thresholds, angles and state provenance are outside the proofs.
+  No publication or runtime changes.
+
 ## 0.1.13 · 2026-12-29
 
 - Package the bounded ASCII decimal model and digest. Six theorems
