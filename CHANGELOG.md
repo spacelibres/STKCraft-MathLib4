@@ -1,5 +1,16 @@
 # Changes
 
+## 0.1.11 · 2026-12-29
+
+- Add PckConstants.lean and a separate source digest. Seven results cover
+  arity and positivity, cross-multiplied distances, adjacent comparisons
+  on a strictly increasing grid and parity of consecutive indices.
+- Audited with Lean 4.7.0 and mathlib4 a45ae63747140c1b2cbad9d46f518015c047047a.
+  The reports use only propext, Classical.choice and Quot.sound.
+  Finite decoding and the embedding of binary64 in the ordered grid are
+  assumptions. The parser, its Rust implementation and kernel contents
+  remain outside the proof. All earlier evidence bytes are unchanged.
+
 ## 0.1.10 · 2026-12-29
 
 - Add the standalone CkHistory.lean source and digest to the Rust data API.

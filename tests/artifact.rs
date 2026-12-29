@@ -31,6 +31,36 @@ fn changelog_starts_at_the_package_and_descends_without_duplicates() {
 }
 
 #[test]
+fn planetary_constants_have_separate_checked_evidence() {
+    use stkcraft_mathlib4::{PCK_CONSTANTS_LEAN, PCK_CONSTANTS_SHA256};
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("formal/GeoCalc/PckConstants.lean");
+    assert_eq!(fs::read(path).unwrap(), PCK_CONSTANTS_LEAN);
+    assert_eq!(
+        format!("{:x}", Sha256::digest(PCK_CONSTANTS_LEAN)),
+        PCK_CONSTANTS_SHA256
+    );
+    let text = std::str::from_utf8(PCK_CONSTANTS_LEAN).unwrap();
+    assert!(!text.contains("sorry") && !text.contains("axiom "));
+    let names = [
+        "pck_gm",
+        "pck_radii",
+        "pck_wrong_arity",
+        "pck_not_positive",
+        "pck_distance",
+        "pck_nearest",
+        "pck_even_neighbor",
+    ];
+    let audited: Vec<_> = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("#print axioms Stkcraft.GeoCalc."))
+        .collect();
+    assert_eq!(audited, names);
+    for name in names {
+        assert!(text.contains(&format!("theorem {name} ")));
+    }
+}
+
+#[test]
 fn independent_ck_history_has_its_own_checked_source() {
     use stkcraft_mathlib4::{CK_HISTORY_LEAN, CK_HISTORY_SHA256};
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("formal/GeoCalc/CkHistory.lean");
