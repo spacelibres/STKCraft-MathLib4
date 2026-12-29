@@ -1,5 +1,16 @@
 # Changes
 
+## 0.1.10 · 2026-12-29
+
+- Add the standalone CkHistory.lean source and digest to the Rust data API.
+  Eight results cover ordered search, independent reads, gap midpoints and
+  the effect of a changed seconds-per-tick factor on a fixed derivative.
+- Audited with Lean 4.7.0 and mathlib4 a45ae63747140c1b2cbad9d46f518015c047047a.
+  The reports use only propext, Classical.choice and Quot.sound.
+  The proof assumes a deterministic step and complete state reset.
+  No proof of the floating-point reader, native cache or Rust implementation.
+- Existing artifacts and their digests remain unchanged. No registry release.
+
 ## 0.1.9 · 2026-12-29
 
 - Fix the transposed 0.1.7 and 0.1.8 changelog headings found by the host assembly check. Version 0.1.8 added five epoch statements to the seven clock statements from 0.1.7.

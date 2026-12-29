@@ -43,3 +43,10 @@ pub const CK_WINDOW_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/CkWindow.lea
 /// Digest of the separate LF proof source. Verify the independent host pin.
 pub const CK_WINDOW_SHA256: &str =
     "58757df42a375b6452028ddca8cfae5d6abd27f7916d412b0cecaaa65f1b5b34";
+
+/// Ordered CK search, reset semantics, gap boundaries and rate sensitivity.
+pub const CK_HISTORY_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/CkHistory.lean");
+
+/// LF source digest. Consumers must check an independently reviewed pin.
+pub const CK_HISTORY_SHA256: &str =
+    "42a34e143ee74418805cac2977ad2dfe6bd03939c524d089371293901507dcc9";

@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.9 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.10 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -19,6 +19,25 @@ Run `cargo test --offline --locked` after dependencies have been cached. The tes
 matches the embedded bytes to all eight files, checks source digests and the
 scope fields, and rejects missing or additional claims by count. Use the host
 verification below to check exact theorem identities and axioms.
+
+## Independent CK queries
+
+Verify `CK_HISTORY_LEAN` against an independent pin of `CK_HISTORY_SHA256`.
+From `formal/`, run `lake env lean -DwarningAsError=true GeoCalc/CkHistory.lean`
+and audit all eight reports. See the [type 6 format](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/req/ck.html)
+and [CKGPAV](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/ckgpav_c.html).
+
+An ordered probe distinguishes a miss from a terminal result, including an
+error. At fixed inputs and fixed evaluation policy, resetting both histories
+for each query makes reversal commute with evaluation. The proof permits
+state transitions within one query. It makes no such promise for a batch
+that deliberately carries state between calls.
+
+The real midpoint comparison assigns a gap tie to the earlier endpoint.
+For a fixed subtype 1 derivative product, a change in positive seconds per
+tick changes every nonzero angular rate component. The result does not
+apply when interpolation itself changes with the rate. It cannot attest
+clock calibration, packet selection, binary64 results or Rust code.
 
 ## CK selection windows
 
