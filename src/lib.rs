@@ -1,6 +1,6 @@
 //! Read-only evidence for a host-side verification tool.
 //!
-//! Both constants are data. Consumers must compare against an independently
+//! The constants are data. Consumers must compare against an independently
 //! reviewed pin and verify the claims against their own implementation records.
 //! No external sources are parsed, extracted or executed by this crate.
 #![no_std]
@@ -57,3 +57,11 @@ pub const PCK_CONSTANTS_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/PckConst
 /// LF source digest. Independent verification pins this value outside the package.
 pub const PCK_CONSTANTS_SHA256: &str =
     "fe64b8c5e76ed4dd32ce612017b2432c4b7f128dbca912d23038c289d871386a";
+
+/// Finite nonnegative binary64 order and nearest-even rational certificates.
+/// Depends on the packed-word definitions in the scoped Scientific.lean source.
+pub const BINARY64_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Binary64.lean");
+
+/// Pin the LF bytes independently and verify the imported sources before checking.
+pub const BINARY64_SHA256: &str =
+    "5f5a44504c8f793f9eebdd87dc8239468179b939b78e9504532288e783949882";

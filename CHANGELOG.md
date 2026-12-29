@@ -1,5 +1,24 @@
 # Changes
 
+## 0.1.12 · 2026-12-29
+
+- Reuse the packed-word decoder from Scientific.lean to prove the step
+  size, strict order and significand parity of finite nonnegative binary64
+  encodings. Prove exact integer error scaling, nearest-even selection
+  from the available neighbors, uniqueness, existence and the implication
+  from a successful two-comparison certificate.
+- Export the separate Binary64.lean bytes and digest in the Rust data API.
+  Earlier sources and the 48-claim document retain their previous bytes.
+  Consumers must verify the imported definitions before the new source.
+- Lean 4.7.0 with mathlib4 a45ae63747140c1b2cbad9d46f518015c047047a
+  verified all eight reports and ten boundary checks using only the
+  existing axiom set. Natural powers are evaluated before the integer
+  cast so the checks reduce at default recursion depth.
+- The scope excludes negative words, nonfinite results, overflow policy,
+  decimal parsing, Rust correspondence and physical accuracy. Existing
+  consumers need no data migration. Roll back by retaining the earlier
+  dependency pin and omitting the new certificate.
+
 ## 0.1.11 · 2026-12-29
 
 - Add PckConstants.lean and a separate source digest. Seven results cover
