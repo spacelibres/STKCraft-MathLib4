@@ -1,5 +1,14 @@
 # Changes
 
+## 0.1.15 · 2026-12-30
+
+- Package Relative.lean and its LF digest for G2 and F2. Seven Lean 4.7.0
+  theorems cover the differentiable range, both axial directions,
+  reversal and local velocity projections. Check their order and axioms.
+  Model derivatives and finite arithmetic remain outside the proof.
+- Additive exports only. Restore the preceding source pin and digest to
+  roll back. No runtime or registry changes and no publication.
+
 ## 0.1.14 · 2026-12-30
 
 - Export the independent osculating conic source and digest for G2 and F2.

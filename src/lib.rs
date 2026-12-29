@@ -79,3 +79,10 @@ pub const OSCULATING_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Osculating.
 /// Verify the LF bytes and independently check the Mathlib import and axioms.
 pub const OSCULATING_SHA256: &str =
     "45dc0d98e9f7e3b195037bfc13db1893a42a68ef5a1867ec85b13dedeb7a57bb";
+
+/// Range, polar signs and equatorial rate identities for simultaneous states.
+pub const RELATIVE_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Relative.lean");
+
+/// LF source identity. Consumers independently verify imports and axiom use.
+pub const RELATIVE_SHA256: &str =
+    "5e5284e6dc28e13d404294991cc4d6b08c78a801e208326621327064f39d2b17";
