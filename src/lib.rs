@@ -36,3 +36,10 @@ pub const QUATERNION_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/Quaternion.
 /// SHA-256 of the LF source, independent of the layout and formula bundles.
 pub const QUATERNION_SHA256: &str =
     "b9a06fb6656fea23c857d748386ccd841580ac5118e6d78a57fa2cc2bc6ce97a";
+
+/// Real CK clock windows and integer witnesses for two rounded lower endpoints.
+pub const CK_WINDOW_LEAN: &[u8] = include_bytes!("../formal/GeoCalc/CkWindow.lean");
+
+/// Digest of the separate LF proof source. Verify the independent host pin.
+pub const CK_WINDOW_SHA256: &str =
+    "5141cd3cc3881af88d891b5c26596096a3a8fe258f41b4c9c8ee4592329602d9";

@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.6 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.7 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the
@@ -19,6 +19,22 @@ Run `cargo test --offline --locked` after dependencies have been cached. The tes
 matches the embedded bytes to all eight files, checks source digests and the
 scope fields, and rejects missing or additional claims by count. Use the host
 verification below to check exact theorem identities and axioms.
+
+## CK selection windows
+
+Check `CK_WINDOW_LEAN` against an independent pin of `CK_WINDOW_SHA256`.
+From `formal/`, run `lake env lean -DwarningAsError=true GeoCalc/CkWindow.lean`
+and audit all seven reports. [NAIF CKGP](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/ckgp_c.html)
+distinguishes the requested time from the returned clock. A constant-rate
+clock model applies only within its own coefficient interval.
+
+The Rust test decodes the binary64 inputs of two CK5 boundary cases in units
+of 2⁻⁵⁵. For requests 260.1625 and 6140.1625 with a tolerance of 0.1 tick,
+the exact differences exceed the encoded tolerance by 819 and 13,107 such
+units. Yet the rounded lower endpoints are the returned ticks. Lean proves
+strict nearest-grid selection on the local uniform grids and the inequalities
+on those integers. This leaves binary64 decoding, the general rounding
+implementation, segment priority and physical accuracy outside the proof.
 
 ## Quaternion scaling
 
