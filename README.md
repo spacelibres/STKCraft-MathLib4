@@ -1,6 +1,6 @@
 # STKCraft-MathLib4
 
-The 0.1.8 Rust crate packages the STKCraft proof sources and the reviewed
+The 0.1.9 Rust crate packages the STKCraft proof sources and the reviewed
 scope of each theorem for offline use. It has no published release. The
 [Lean project](formal/lakefile.lean) contains the proof definitions. The
 [generated document](evidence/scoped.json) is derived from them. Do not edit the

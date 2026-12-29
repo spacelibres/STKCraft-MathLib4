@@ -6,6 +6,31 @@ use std::{collections::BTreeMap, fs, path::Path};
 use stkcraft_mathlib4::{SCOPED_V1_JSON, SCOPED_V1_SHA256};
 
 #[test]
+fn changelog_starts_at_the_package_and_descends_without_duplicates() {
+    let history = include_str!("../CHANGELOG.md");
+    let mut versions = history
+        .lines()
+        .filter(|line| line.starts_with("## "))
+        .map(|line| {
+            let label = line.split_ascii_whitespace().nth(1).unwrap();
+            let mut parts = label.split('.').map(|s| s.parse::<u64>().unwrap());
+            let version = (
+                parts.next().unwrap(),
+                parts.next().unwrap(),
+                parts.next().unwrap(),
+            );
+            assert!(parts.next().is_none());
+            (label, version)
+        });
+    let (first, mut previous) = versions.next().unwrap();
+    assert_eq!(first, env!("CARGO_PKG_VERSION"));
+    for (label, current) in versions {
+        assert!(current < previous, "misordered release {label}");
+        previous = current;
+    }
+}
+
+#[test]
 fn ck_clock_witnesses_are_bound_to_the_binary64_inputs() {
     use stkcraft_mathlib4::{CK_WINDOW_LEAN, CK_WINDOW_SHA256};
     assert_eq!(
