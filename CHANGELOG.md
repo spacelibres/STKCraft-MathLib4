@@ -1,5 +1,15 @@
 # Changes
 
+## 0.1.16 · 2026-12-30
+
+- The scoped bundle now carries 50 claims. Add the inverse and norm
+  laws for the velocity-aligned orbital frame and the exact unequal-step
+  quadratic secant identity. Check the statements against the Lean
+  source and audit both with Lean 4.7.0 and the pinned mathlib revision.
+- Consumers must update both the digest and their formula records.
+  Earlier consumers retain the 0.1.15 pin. Floating-point behavior and
+  sampling error remain open. No package publication.
+
 ## 0.1.15 · 2026-12-30
 
 - Package Relative.lean and its LF digest for G2 and F2. Seven Lean 4.7.0

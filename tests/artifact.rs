@@ -263,7 +263,30 @@ fn package_contains_exactly_the_reviewed_source_snapshot() {
     assert_eq!(sources.len(), 8);
     assert!(value["sources"] == serde_json::to_value(sources).unwrap());
     let claims = value["claims"].as_array().unwrap();
-    assert_eq!(claims.len(), 48);
+    assert_eq!(claims.len(), 50);
+    for (id, name) in [
+        ("frames.rotation.orbital", "Stkcraft.orbital_ntc"),
+        ("num.difference.sampled", "Stkcraft.sampled_secants"),
+    ] {
+        let mut found = claims.iter().filter(|c| c["formulaId"] == id);
+        let claim = found.next().unwrap();
+        assert!(found.next().is_none());
+        assert_eq!(claim["theorem"], name);
+        assert_eq!(
+            claim["axioms"],
+            serde_json::json!(["propext", "Classical.choice", "Quot.sound"])
+        );
+        let source = value["sources"]["formal/Stkcraft/Scientific.lean"]["text"]
+            .as_str()
+            .unwrap();
+        let declaration = format!(
+            "-- formula {id}\n-- scope {}\n-- open {}\n{} := by",
+            claim["scope"].as_str().unwrap(),
+            claim["remaining"].as_str().unwrap(),
+            claim["statement"].as_str().unwrap()
+        );
+        assert_eq!(source.matches(&declaration).count(), 1);
+    }
     for claim in claims {
         for field in ["formulaId", "theorem", "statement", "scope", "remaining"] {
             assert!(claim[field].as_str().is_some_and(|s| !s.trim().is_empty()));

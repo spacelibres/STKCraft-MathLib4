@@ -1100,4 +1100,40 @@ theorem leap_unique (t : ℕ → ℝ) (h : StrictMono t) (x : ℝ) (i j : ℕ)
   · exact hij
   · exact False.elim ((not_le.mpr hj.2) ((h.monotone (Nat.succ_le_of_lt hij)).trans hi.1))
 
+-- formula frames.rotation.orbital
+-- scope In an orthonormal RIC frame the normalized in-plane velocity defines an outward NTC normal, preserves squared length and admits the inverse rotation.
+-- open Construction of the RIC basis, conditioning near radial motion, finite precision and ephemeris validity.
+theorem orbital_ntc (r i c u v : ℝ) (h : u^2 + v^2 = 1) (hv : 0 < v) :
+    let n := v*r - u*i
+    let t := u*r + v*i
+    n^2 + t^2 + c^2 = r^2 + i^2 + c^2 ∧
+    v*n + u*t = r ∧ v*t - u*n = i ∧
+    v*u - u*v = 0 ∧ 0 < v ∧ v*v + u*u = 1 := by
+  dsimp
+  refine ⟨?_, ?_, ?_, ?_, hv, ?_⟩
+  · linear_combination (r^2 + i^2) * h
+  · linear_combination r * h
+  · linear_combination i * h
+  · ring
+  · linear_combination h
+
+-- formula num.difference.sampled
+-- scope Nonuniform weighted secants recover the derivative of a quadratic at the central time. The forward and backward secants have opposite signed curvature terms.
+-- open Sampling error for other functions, input state fidelity, time conversion, subtraction cancellation and floating-point rounding.
+theorem sampled_secants (a b c l r : ℝ) (hl : 0 < l) (hr : 0 < r) :
+    let p := fun t : ℝ => a*t^2 + b*t + c
+    let f := (p 0 - p (-l)) / l
+    let g := (p r - p 0) / r
+    f = b - a*l ∧ g = b + a*r ∧ f * (r / (l+r)) + g * (l / (l+r)) = b := by
+  dsimp
+  have hs := add_pos hl hr
+  constructor
+  · apply (div_eq_iff hl.ne').mpr
+    ring
+  constructor
+  · apply (div_eq_iff hr.ne').mpr
+    ring
+  · field_simp [hs.ne', hl.ne', hr.ne']
+    ring
+
 end Stkcraft
